@@ -24,14 +24,14 @@ import {
 } from "firebase/database";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyDe74oi5M2F-fm6PYqtweZqBT0c3hZLF30",
-  authDomain: "chatwave-884b6.firebaseapp.com",
-  databaseURL: "https://chatwave-884b6-default-rtdb.firebaseio.com",
-  projectId: "chatwave-884b6",
-  storageBucket: "chatwave-884b6.firebasestorage.app",
-  messagingSenderId: "304685044989",
-  appId: "1:304685044989:web:e155ab7b8bbb4c5462da94",
-  measurementId: "G-1H7BF12XVT"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyDe74oi5M2F-fm6PYqtweZqBT0c3hZLF30",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "chatwave-884b6.firebaseapp.com",
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL || "https://chatwave-884b6-default-rtdb.firebaseio.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "chatwave-884b6",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "chatwave-884b6.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "304685044989",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:304685044989:web:e155ab7b8bbb4c5462da94",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-1H7BF12XVT"
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];

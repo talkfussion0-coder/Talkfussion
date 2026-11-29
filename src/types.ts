@@ -53,6 +53,13 @@ export interface StatusReplyData {
   authorName: string;
 }
 
+export interface FileAttachmentData {
+  name: string;
+  size: number;
+  mime: string;
+  url: string;
+}
+
 export interface ChatMessage {
   id: string;
   senderUid: string;
@@ -64,19 +71,25 @@ export interface ChatMessage {
   readBy?: Record<string, boolean>;
   delivered?: boolean;
   edited?: boolean;
+  editedAt?: number;
   deleted?: boolean;
   imageUrl?: string;
   audioUrl?: string;
   reaction?: string;
+  reactions?: Record<string, string>;
   forwarded?: boolean;
   silent?: boolean;
   sticker?: string;
   scheduled?: boolean;
+  viewOnce?: boolean;
+  openedBy?: Record<string, boolean>;
+  effect?: "confetti" | "hearts" | "buzz";
+  fileData?: FileAttachmentData;
   replyTo?: {
     senderUid: string;
     senderName: string;
     text: string;
-    type?: 'text' | 'image' | 'audio' | 'location' | 'liveLocation';
+    type?: 'text' | 'image' | 'audio' | 'location' | 'liveLocation' | 'file';
   };
   poll?: PollData;
   contactCard?: ContactCardData;

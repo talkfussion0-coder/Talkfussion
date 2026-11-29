@@ -151,6 +151,8 @@ export default function App() {
   }, [activeCall]);
 
   const notifAudioRef = useRef<HTMLAudioElement | null>(null);
+  const sessionStartRef = useRef<number>(Date.now());
+  const [maintenanceBanner, setMaintenanceBanner] = useState<{ active: boolean; message?: string }>({ active: false });
 
   // Initialize Audio
   useEffect(() => {
@@ -204,10 +206,17 @@ export default function App() {
       }
 
       if (user) {
+        sessionStartRef.current = Date.now();
         const userRef = ref(db, `users/${user.uid}`);
         unsubProfile = onValue(userRef, async (snap) => {
           if (snap.exists()) {
             const data = snap.val();
+            if (data.forceLogoutAt && data.forceLogoutAt > sessionStartRef.current) {
+              await set(ref(db, `status/${user.uid}`), { state: "offline", last_changed: Date.now() }).catch(() => {});
+              await signOut(auth).catch(() => {});
+              setCurrentUser(null);
+              return;
+            }
             setCurrentUser({
               uid: user.uid,
               id: data.id || "USER",
@@ -283,6 +292,18 @@ export default function App() {
       unsubAuth();
       if (unsubProfile) unsubProfile();
     };
+  }, []);
+
+  // Listen for system maintenance mode banner
+  useEffect(() => {
+    const unsubMaint = onValue(ref(db, "system/maintenance"), (snap) => {
+      const val = snap.val();
+      setMaintenanceBanner({
+        active: Boolean(val?.active),
+        message: val?.message || "System under maintenance. Some features may be affected.",
+      });
+    });
+    return () => unsubMaint();
   }, []);
 
   // Sync User Contacts, Unread, Preferences
@@ -1297,9 +1318,14 @@ export default function App() {
     : (nicknames[viewingStatusUid || ""] || statusAuthorData?.displayName || statusAuthorData?.id || "User");
 
   return (
-    <div className="w-screen h-screen flex items-center justify-center p-0 md:p-3 bg-[#d1d7db] dark:bg-[#0c1317] overflow-hidden select-none">
+    <div className="w-screen h-screen flex flex-col items-center justify-center p-0 md:p-3 bg-[#d1d7db] dark:bg-[#0c1317] overflow-hidden select-none">
+      {maintenanceBanner.active && (
+        <div className="w-full max-w-[1600px] md:mb-2 px-3 py-1.5 bg-amber-500 text-slate-950 text-xs font-bold flex items-center justify-center gap-2 md:rounded-xl shadow shrink-0 text-center">
+          <span>⚠️ {maintenanceBanner.message}</span>
+        </div>
+      )}
       {/* Container simulating WhatsApp Web Desktop & Mobile */}
-      <div className="w-full max-w-[1600px] h-full md:h-[94vh] md:max-h-[850px] bg-white dark:bg-[#111b21] md:rounded-2xl shadow-2xl flex overflow-hidden border border-slate-200 dark:border-[#2a3942] relative">
+      <div className="w-full max-w-[1600px] flex-1 min-h-0 md:h-[94vh] md:max-h-[850px] bg-white dark:bg-[#111b21] md:rounded-2xl shadow-2xl flex overflow-hidden border border-slate-200 dark:border-[#2a3942] relative">
         {/* Sidebar: Chats & Status */}
         <div className={`h-full ${activeChatUid ? "hidden md:flex" : "flex"} w-full md:w-auto`}>
           <Sidebar
